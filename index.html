@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<style>
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background-color: #191919; /* 노션 다크모드 배경색 */
+    color: #e0e0e0;
+    padding: 20px;
+    margin: 0;
+  }
+  .card {
+    background: #202020;
+    border: 1px solid #333;
+    border-radius: 10px;
+    padding: 20px;
+    max-width: 360px;
+  }
+  .row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+  input {
+    background: #2c2c2c;
+    border: 1px solid #444;
+    color: #fff;
+    padding: 6px 10px;
+    border-radius: 6px;
+    width: 140px;
+    text-align: right;
+    font-size: 14px;
+  }
+  .divider {
+    border-top: 1px solid #333;
+    margin: 15px 0;
+  }
+  .result {
+    font-size: 18px;
+    font-weight: bold;
+    color: #4dabf7;
+  }
+  .diff-plus { color: #51cf66; }
+  .diff-minus { color: #ff6b6b; }
+</style>
+</head>
+<body>
+
+<div class="card">
+  <div class="row">
+    <span>🏦 초기 원금 (현금)</span>
+    <input type="number" id="principal" placeholder="0" oninput="calculate()">
+  </div>
+  <div class="row">
+    <span>💵 오늘 총수입 (+)</span>
+    <input type="number" id="income" placeholder="0" oninput="calculate()">
+  </div>
+  <div class="row">
+    <span>💸 오늘 총지출 (-)</span>
+    <input type="number" id="expense" placeholder="0" oninput="calculate()">
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="row">
+    <span>📊 오늘 합계</span>
+    <span id="todayDiff">= 0원</span>
+  </div>
+  <div class="row">
+    <span>💰 현재 최종 잔액</span>
+    <span class="result" id="finalBalance">0원</span>
+  </div>
+</div>
+
+<script>
+  // 페이지 로드 시 저장된 원금 불러오기
+  window.onload = () => {
+    const savedPrincipal = localStorage.getItem('notion_cash_principal');
+    if (savedPrincipal) {
+      document.getElementById('principal').value = savedPrincipal;
+    }
+    calculate();
+  };
+
+  function calculate() {
+    const principal = Number(document.getElementById('principal').value) || 0;
+    const income = Number(document.getElementById('income').value) || 0;
+    const expense = Number(document.getElementById('expense').value) || 0;
+
+    // 원금은 브라우저에 자동 저장
+    localStorage.setItem('notion_cash_principal', principal);
+
+    const diff = income - expense;
+    const finalBalance = principal + diff;
+
+    // 오늘 합계 표시
+    const diffEl = document.getElementById('todayDiff');
+    if (diff > 0) {
+      diffEl.textContent = `+${diff.toLocaleString()}원`;
+      diffEl.className = 'diff-plus';
+    } else if (diff < 0) {
+      diffEl.textContent = `${diff.toLocaleString()}원`;
+      diffEl.className = 'diff-minus';
+    } else {
+      diffEl.textContent = `= 0원`;
+      diffEl.className = '';
+    }
+
+    // 최종 잔액 표시
+    document.getElementById('finalBalance').textContent = `${finalBalance.toLocaleString()}원`;
+  }
+</script>
+
+</body>
+</html>
